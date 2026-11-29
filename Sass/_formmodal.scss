@@ -134,6 +134,10 @@ html:has(.p-formmodal[open]) .l-fixed { display: none; }
   &__date > .p-form__select:first-of-type { grid-area: month; }
   &__date > .p-form__select--day { grid-area: day; }
   &__ampm { grid-area: time; display: flex; gap: 8px; }
+  // 午前・午後のボタンに時間帯(内覧は 10:00〜17:00)を小さく添える
+  &__ampm .p-form__pill { flex: 1; }
+  &__ampm .p-form__pill > span { flex-direction: column; gap: 1px; width: 100%; min-height: 52px; padding: 6px 12px; line-height: 1.3; }
+  &__pill-time { font-family: $f-en; font-size: 12.5px; letter-spacing: .02em; font-variant-numeric: tabular-nums; opacity: .75; }
   &__ampm.is-invalid .p-form__pill > span { border-color: #A33; background: #FFF8F6; }
   // 第2・第3希望は、押すと開く欄に収める
   &__more { border-top: 1px dashed $c-line-lt; }

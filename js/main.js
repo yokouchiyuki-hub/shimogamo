@@ -869,7 +869,7 @@
           var m = optText(fForm.querySelector('[name="date' + n + '_month"]'));
           var d = fForm.querySelector('[name="date' + n + '_day"]').value;
           var tm = fForm.querySelector('input[name="date' + n + '_time"]:checked');
-          var tt = tm ? (tm.value === 'am' ? (en() ? 'A.M.' : '午前') : (en() ? 'P.M.' : '午後')) : '';
+          var tt = tm ? (tm.value === 'am' ? (en() ? 'A.M. (10:00–12:00)' : '午前（10:00〜12:00）') : (en() ? 'P.M. (12:00–17:00)' : '午後（12:00〜17:00）')) : '';  // 内覧できる時間は 10:00〜17:00
           var v = m ? (en() ? (d ? m.replace(' ', ' ' + d + ', ') : m) : m + (d ? d + '日' : '')) + (tt ? ' ' + tt : '') : '';  // EN は December 5, 2026
           add('第' + n + '希望（日本時間）', ['1st', '2nd', '3rd'][n - 1] + ' choice (Japan time)', v);
         });
