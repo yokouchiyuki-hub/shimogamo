@@ -786,7 +786,6 @@
     var fEmail = fForm.querySelector('[name="email"]');
     var fEmail2 = fForm.querySelector('[data-form-email-confirm]');
     var fReview = fForm.querySelector('[data-form-review]');
-    var mqFormSp = matchMedia('(max-width:768px)');
     var en = function () { return root.lang === 'en'; };
 
     // 言語: 選択肢の文字と入力例を切り替える
@@ -808,11 +807,7 @@
       setStep(1);
       formModal.showModal();
     };
-    var ctaLink = doc.querySelector('.p-floating-cta');
-    if (ctaLink) {
-      ctaLink.setAttribute('aria-haspopup', 'dialog');
-      ctaLink.addEventListener('click', function (e) { if (!mqFormSp.matches) return; e.preventDefault(); openForm('viewing'); });
-    }
+    // 内覧予約のボタン(ヘッダー・メニュー・追従・間取りポップアップ・お問い合わせ)は、どれもページを移動せずその場でフォームを開く
     Array.prototype.forEach.call(doc.querySelectorAll('[data-form-open]'), function (btn) {
       btn.setAttribute('aria-haspopup', 'dialog');
       btn.addEventListener('click', function (e) { e.preventDefault(); openForm(btn.getAttribute('data-form-open')); });

@@ -36,6 +36,7 @@ html:has(.p-planmodal[open]) .l-fixed { display: none; }
   min-width: fluid(180, 240);  // 375px(180) → 1440px(240)。押しやすいよう横に広く
   padding: 14px 24px;
   line-height: 1.2;
+  @include mq(1024) { min-width: 264px; padding: 16px 28px; }  // iPad: 指で押しやすいよう横幅を広めに
   &__ja { font-size: 13px; letter-spacing: .14em; }
   &__en { font-family: $f-sans; font-size: 9px; letter-spacing: .12em; }
 }
