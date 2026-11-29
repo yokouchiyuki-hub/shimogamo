@@ -42,15 +42,20 @@
       [lang="en"] & .c-plan__label--sp-left { left: calc((var(--x) - 1.2) * 1%); }
     }
   }
-  // ポップアップ(PC・SP とも): 図の大きさを「縮小・拡大」ボタンで変える(--plan-zoom、main.js)。拡大したら縦横にスクロール(PC はドラッグでも動かせる)
+  // ポップアップ(PC・SP とも): 図の大きさを「縮小・拡大」ボタンで変える(--plan-zoom、main.js)
+  // 枠の高さは拡大しても変えず(どの階も同じ高さ)、はみ出した分は縦横のスクロールで見る。PC はドラッグでも動かせる
   .p-planmodal & {
+    display: flex;
     overflow: auto;
+    aspect-ratio: 2772 / 1238;  // いちばん縦長の3階が100%でちょうど収まる高さ
     max-height: 62vh;
     max-height: 62dvh;
     overscroll-behavior: contain;
-    .c-plan__box { width: calc(100% * var(--plan-zoom, 1)); }
+    background: #FDFBF6;
+    .c-plan__box { flex: none; margin: auto; width: calc(100% * var(--plan-zoom, 1)); }  // 100% のときは枠の上下中央に
     &.is-pannable { cursor: grab; }
     &.is-panning { cursor: grabbing; user-select: none; }
+    @include mq(767) { aspect-ratio: auto; height: 68vw; }  // SP は図が細長いので枠を少し高めに固定(拡大したとき縦にも動かせるように)
   }
 }
 
