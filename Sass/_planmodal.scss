@@ -30,8 +30,22 @@
     &--v { writing-mode: vertical-rl; letter-spacing: .12em; padding: 4px 1px; }
   }
   &__name { display: block; }
-  // 本文の FLOOR PLANS では、SP は図を幅に収め、ラベルは図の下の一覧に任せる
-  .p-plans & { @include mq(768) { &__label { display: none; } } }
+  // 本文の FLOOR PLANS にも部屋名を重ねる(販売用図面 PPTX の部屋名の位置。日本語表示は日本語、英語表示は英語)
+  // SP は図が小さいので面積は出さず(図の下の部屋一覧にある)、英語の字間を詰めて重なりを防ぐ
+  .p-plans & {
+    // 本文の図は小さいので、文字は小さめ・下地は薄めにして、間取りの線が隠れないようにする(拡大ポップアップは従来の大きさ)
+    .c-plan__label { padding: 0 3px; background: rgba(#fff, .62); font-size: clamp(7px, .8cqw, 11px); letter-spacing: .02em; }
+    .c-plan__label--xs { font-size: clamp(6px, .6cqw, 9px); padding: 0 1px; }
+    .c-plan__label--v { padding: 2px 0; }
+    @include mq(767) {
+      .c-plan__area { display: none; }
+      .c-plan__label [data-lang="en"].c-plan__name { letter-spacing: 0; }
+      // 1階の英語: 浴室(Bath)と洗面(Powder room)が重ならないよう、Powder room は2行に、Bath は少し左へ。洗濯機(W/M)は省く
+      [lang="en"] & .c-plan__label--sp-wrap [data-lang="en"] { display: block; width: min-content; white-space: normal; line-height: 1.15; }
+      [lang="en"] & .c-plan__label--sp-left { left: calc((var(--x) - 1.2) * 1%); }
+      [lang="en"] & .c-plan__label--xs { display: none; }
+    }
+  }
   // ポップアップ(SP・iPad): 図の大きさを「縮小・拡大」ボタンで変える(--plan-zoom、main.js)。拡大したら縦横にスクロール
   .p-planmodal & {
     @include mq(1024) {
