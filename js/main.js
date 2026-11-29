@@ -775,6 +775,10 @@
   }
 
   /* ---------- 内覧予約・お問い合わせのフォーム(ポップアップ) ---------- */
+  // 内覧の日取りの設定。closed(火・水の定休日)はクライアント確認済み。
+  // maxDays・phone・replyDays は参照したモデルハウスの予約フォームと同じ値を仮に入れてある(クライアントに確認して差し替える)
+  //   closed: 定休日の曜日(0=日 … 6=土)  maxDays: 何日先まで選べるか  phone: 当日のご予約の電話番号  replyDays: 返信までの営業日数
+  var VIEW = { closed: [2, 3], maxDays: 180, phone: '0120-021-541', replyDays: 3 };
   // 開く: 内覧予約・カタログ請求のボタン。1 入力 → 2 確認 → 3 完了(thanks.html)の順に進む。
   // FORM_ENDPOINT が空のあいだは、どこにも送らずに完了ページへ進む(確認用)。送信先が決まったら URL を入れる
   var FORM_ENDPOINT = '';
@@ -789,17 +793,190 @@
     var fReview = fForm.querySelector('[data-form-review]');
     var en = function () { return root.lang === 'en'; };
 
+    // ---- 内覧の希望日: カレンダーから日付、リストから時間 ----
+    var DOW_JA = ['日', '月', '火', '水', '木', '金', '土'];
+    var DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var DOW_EN_L = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var MON_EN_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var keyOf = function (y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); };
+    var parseKey = function (k) { var a = k.split('-'); return { y: +a[0], m: +a[1] - 1, d: +a[2] }; };
+    // 「今日」は日本の日付(海外から開いても、日本時間の翌日以降を選べるように)
+    var jpToday = function () {
+      var n = new Date(), j = new Date(n.getTime() + (n.getTimezoneOffset() + 540) * 60000);
+      return { y: j.getFullYear(), m: j.getMonth(), d: j.getDate() };
+    };
+    var dayInfo = function (y, m, d) {
+      var t = jpToday();
+      var diff = Math.round((Date.UTC(y, m, d) - Date.UTC(t.y, t.m, t.d)) / 86400000);
+      var dow = new Date(y, m, d).getDay();
+      var closed = VIEW.closed.indexOf(dow) > -1;
+      return { dow: dow, closed: closed, today: diff === 0, off: diff < 1 || diff > VIEW.maxDays || closed };
+    };
+    var monthIndex = function (y, m) { return y * 12 + m; };
+    var calMin = function () { var t = jpToday(); return monthIndex(t.y, t.m); };
+    var calMax = function () { var t = jpToday(), x = new Date(Date.UTC(t.y, t.m, t.d + VIEW.maxDays)); return monthIndex(x.getUTCFullYear(), x.getUTCMonth()); };
+    var firstFree = function () {
+      var t = jpToday();
+      for (var i = 1; i <= VIEW.maxDays; i++) {
+        var x = new Date(t.y, t.m, t.d + i);
+        if (!dayInfo(x.getFullYear(), x.getMonth(), x.getDate()).off) return keyOf(x.getFullYear(), x.getMonth(), x.getDate());
+      }
+      return '';
+    };
+    var fmtDate = function (k) {
+      var q = parseKey(k), dw = new Date(q.y, q.m, q.d).getDay();
+      return en() ? DOW_EN[dw] + ', ' + q.d + ' ' + MON_EN[q.m] + ' ' + q.y : q.y + '年' + (q.m + 1) + '月' + q.d + '日（' + DOW_JA[dw] + '）';
+    };
+    var fmtLong = function (q) {
+      var dw = new Date(q.y, q.m, q.d).getDay();
+      return en() ? DOW_EN_L[dw] + ', ' + q.d + ' ' + MON_EN_L[q.m] + ' ' + q.y : q.y + '年' + (q.m + 1) + '月' + q.d + '日' + DOW_JA[dw] + '曜日';
+    };
+    // 定休日の曜日の文(VIEW.closed から作る): 火曜・水曜 / Tuesdays and Wednesdays
+    var closedText = function (lang) {
+      var a = VIEW.closed.map(function (d) { return lang === 'en' ? DOW_EN_L[d] + 's' : DOW_JA[d] + '曜'; });
+      if (lang !== 'en') return a.join('・');
+      return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join('');
+    };
+    var ARROW = { '-1': '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.4"/>', '1': '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.4"/>' };
+
+    var dateRows = [];
+    Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-datepick]'), function (row) {
+      dateRows.push({
+        row: row,
+        btn: row.querySelector('[data-form-datebtn]'),
+        txt: row.querySelector('[data-form-datetext]'),
+        input: row.querySelector('input[type="hidden"]'),
+        time: row.querySelector('select'),
+        cal: row.querySelector('[data-form-cal]'),
+        vy: 0, vm: 0, fk: ''
+      });
+    });
+    var calOpen = null, calClosedAt = 0;
+
+    var setBtnText = function (r) {
+      var v = r.input.value;
+      r.txt.textContent = v ? fmtDate(v) : (en() ? 'Select a date' : '日付を選択');
+      r.btn.classList.toggle('is-placeholder', !v);
+    };
+    var renderCal = function (r) {
+      var lo = calMin(), hi = calMax(), mi = monthIndex(r.vy, r.vm);
+      var title = en() ? MON_EN_L[r.vm] + ' ' + r.vy : r.vy + '年' + (r.vm + 1) + '月';
+      var nav = function (dir) {
+        var off = dir < 0 ? mi <= lo : mi >= hi;
+        var label = dir < 0 ? (en() ? 'Previous month' : '前の月') : (en() ? 'Next month' : '次の月');
+        return '<button class="p-form__cal-nav" type="button" data-cal-nav="' + dir + '" aria-label="' + label + '"' + (off ? ' aria-disabled="true"' : '') + '><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' + ARROW[dir] + '</svg></button>';
+      };
+      var h = '<div class="p-form__cal-head">' + nav(-1) + '<p class="p-form__cal-title" aria-live="polite">' + title + '</p>' + nav(1) + '</div><div class="p-form__cal-week" aria-hidden="true">';
+      for (var w = 0; w < 7; w++) h += '<span>' + (en() ? DOW_EN[w] : DOW_JA[w]) + '</span>';
+      h += '</div><div class="p-form__cal-grid">';
+      var first = new Date(r.vy, r.vm, 1).getDay(), n = new Date(r.vy, r.vm + 1, 0).getDate();
+      var sel = r.input.value, tab = '';
+      var fk = r.fk && r.fk.indexOf(keyOf(r.vy, r.vm, 1).slice(0, 8)) === 0 ? r.fk : '';
+      if (!fk && sel && sel.indexOf(keyOf(r.vy, r.vm, 1).slice(0, 8)) === 0) fk = sel;
+      if (!fk) { for (var f = 1; f <= n; f++) { if (!dayInfo(r.vy, r.vm, f).off) { fk = keyOf(r.vy, r.vm, f); break; } } }
+      tab = fk || keyOf(r.vy, r.vm, 1);
+      for (var b = 0; b < first; b++) h += '<span></span>';
+      for (var d = 1; d <= n; d++) {
+        var info = dayInfo(r.vy, r.vm, d), key = keyOf(r.vy, r.vm, d);
+        var cls = 'p-form__cal-day' + (info.off ? ' is-off' : '') + (info.closed ? ' is-closed' : '') + (info.today ? ' is-today' : '') + (key === sel ? ' is-sel' : '');
+        h += '<button class="' + cls + '" type="button" data-d="' + key + '" tabindex="' + (key === tab ? '0' : '-1') + '" aria-label="' + fmtLong({ y: r.vy, m: r.vm, d: d }) + '"' + (info.off ? ' aria-disabled="true"' : '') + (key === sel ? ' aria-pressed="true"' : '') + '>' + d + '</button>';
+      }
+      h += '</div>';
+      if (VIEW.closed.length) h += '<p class="p-form__cal-legend"><span class="p-form__cal-swatch" aria-hidden="true"></span><span>' + (en() ? 'Closed on ' + closedText('en') : closedText('ja') + 'は定休日のため、ご予約いただけません') + '</span></p>';
+      r.cal.innerHTML = h;
+    };
+    var focusDay = function (r, key) { var el = r.cal.querySelector('[data-d="' + key + '"]'); if (el) el.focus(); };
+    var closeCal = function (refocus) {
+      if (!calOpen) return;
+      var r = calOpen;
+      calOpen = null;
+      calClosedAt = Date.now();
+      r.cal.hidden = true;
+      r.btn.setAttribute('aria-expanded', 'false');
+      if (refocus) r.btn.focus();
+    };
+    var openCal = function (r) {
+      closeCal(false);
+      var start = r.input.value || firstFree();
+      var q = start ? parseKey(start) : jpToday();
+      r.vy = q.y; r.vm = q.m; r.fk = start;
+      calOpen = r;
+      renderCal(r);
+      r.cal.hidden = false;
+      r.btn.setAttribute('aria-expanded', 'true');
+      var t = r.cal.querySelector('[tabindex="0"]');
+      if (t) t.focus();
+    };
+    var pickDay = function (r, key) {
+      r.input.value = key;
+      setBtnText(r);
+      mark(r.btn, true);
+      closeCal(true);
+    };
+    dateRows.forEach(function (r) {
+      r.btn.addEventListener('click', function () { if (calOpen === r) closeCal(true); else openCal(r); });
+      r.cal.addEventListener('click', function (e) {
+        var nv = e.target.closest('[data-cal-nav]');
+        if (nv) {
+          if (nv.getAttribute('aria-disabled') === 'true') return;
+          var x = new Date(r.vy, r.vm + (+nv.getAttribute('data-cal-nav')), 1);
+          r.vy = x.getFullYear(); r.vm = x.getMonth(); r.fk = '';
+          renderCal(r);
+          var again = r.cal.querySelector('[data-cal-nav="' + nv.getAttribute('data-cal-nav') + '"]');
+          if (again) again.focus();
+          return;
+        }
+        var dy = e.target.closest('[data-d]');
+        if (dy && dy.getAttribute('aria-disabled') !== 'true') pickDay(r, dy.getAttribute('data-d'));
+      });
+      // 矢印キーで日付を移動(←→ 1日、↑↓ 1週間)
+      r.cal.addEventListener('keydown', function (e) {
+        var dy = e.target.closest ? e.target.closest('[data-d]') : null;
+        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!dy || !step) return;
+        e.preventDefault();
+        var q = parseKey(dy.getAttribute('data-d')), x = new Date(q.y, q.m, q.d + step);
+        var mi = monthIndex(x.getFullYear(), x.getMonth());
+        if (mi < calMin() || mi > calMax()) return;
+        var key = keyOf(x.getFullYear(), x.getMonth(), x.getDate());
+        if (x.getMonth() !== r.vm || x.getFullYear() !== r.vy) { r.vy = x.getFullYear(); r.vm = x.getMonth(); r.fk = key; renderCal(r); }
+        else {
+          Array.prototype.forEach.call(r.cal.querySelectorAll('[data-d]'), function (b) { b.tabIndex = b.getAttribute('data-d') === key ? 0 : -1; });
+        }
+        focusDay(r, key);
+      });
+    });
+    // カレンダーの外を押したら閉じる(日付ボタンを押し直したときは、そのボタン自身の処理に任せる)
+    formModal.addEventListener('pointerdown', function (e) { if (calOpen && !calOpen.row.contains(e.target)) closeCal(false); });
+    // Esc はカレンダーだけを閉じる(フォーム全体は閉じない)
+    formModal.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && calOpen) { e.preventDefault(); e.stopPropagation(); closeCal(true); }
+    });
+    formModal.addEventListener('cancel', function (e) { if (calOpen || Date.now() - calClosedAt < 150) { e.preventDefault(); closeCal(true); } });
+    formModal.addEventListener('close', function () { closeCal(false); });
+    // 定休日・電話番号・返信までの日数は VIEW から入れる
+    Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-closedtxt]'), function (el) { el.textContent = closedText(el.getAttribute('data-form-closedtxt')); });
+    Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-closedli]'), function (el) { el.hidden = !VIEW.closed.length; });
+    Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-tel]'), function (el) { el.textContent = VIEW.phone; el.setAttribute('href', 'tel:' + VIEW.phone.replace(/[^0-9+]/g, '')); });
+    Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-replydays]'), function (el) { el.textContent = VIEW.replyDays; });
+    var fKana = fForm.querySelector('[name="kana"]');
+
     // 言語: 選択肢の文字と入力例を切り替える
     formLangUpdate = function () {
       var k = en() ? 'data-en' : 'data-ja', kp = en() ? 'data-ph-en' : 'data-ph-ja';
       Array.prototype.forEach.call(fForm.querySelectorAll('option[data-ja]'), function (o) { o.textContent = o.getAttribute(k); });
       Array.prototype.forEach.call(fForm.querySelectorAll('[data-ph-ja]'), function (el) { el.setAttribute('placeholder', el.getAttribute(kp)); });
+      fKana.disabled = en();  // ふりがなは日本語のときだけ(英語では送らない)
+      dateRows.forEach(function (r) { setBtnText(r); if (calOpen === r) renderCal(r); });
     };
     formLangUpdate();
 
     var setStep = function (n) {
       fForm.setAttribute('data-form-step', String(n));
       Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-panel]'), function (p) { p.hidden = p.getAttribute('data-form-panel') !== String(n); });
+      closeCal(false);
       formModal.scrollTop = 0;
     };
     var openForm = function (type) {
@@ -835,26 +1012,20 @@
     };
     var validate = function () {
       var bad = null;
+      // 内覧予約のときは、第1希望の日付と時間が必須。第2・第3希望は任意
+      if (!fViewing.hidden) {
+        var r1 = dateRows[0];
+        if (!mark(r1.btn, r1.input.value !== '') && !bad) bad = r1.btn;
+        if (!mark(r1.time, r1.time.value !== '') && !bad) bad = r1.time;
+      }
       Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-panel="1"] [required]'), function (el) {
         var ok = el.type === 'checkbox' ? el.checked : (el.value.trim() !== '' && el.checkValidity());
         if (!mark(el, ok) && !bad) bad = el;
       });
-      // 内覧予約のときは、第1希望(月・日・午前/午後)が必須。第2・第3希望は任意
-      if (!fViewing.hidden) {
-        ['month', 'day'].forEach(function (k) {
-          var el = fForm.querySelector('[name="date1_' + k + '"]');
-          if (!mark(el, el.value !== '') && !bad) bad = el;
-        });
-        var amp = fForm.querySelector('[data-form-date1] .p-form__ampm');
-        var tOk = !!fForm.querySelector('input[name="date1_time"]:checked');
-        amp.classList.toggle('is-invalid', !tOk);
-        if (!tOk && !bad) bad = amp.querySelector('input');
-      }
       if (fEmail2.value && !mark(fEmail2, fEmail2.value.trim() === fEmail.value.trim()) && !bad) bad = fEmail2;
       return bad;
     };
     fForm.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') mark(e.target, e.target.value.trim() !== ''); });
-    fForm.addEventListener('change', function (e) { if (e.target.name === 'date1_time') e.target.closest('.p-form__ampm').classList.remove('is-invalid'); });
 
     // 確認画面の一覧を作る
     var esc = function (t) { var d = doc.createElement('div'); d.textContent = t; return d.innerHTML; };
@@ -866,16 +1037,14 @@
       add('ご用件', 'Enquiry', t ? t.getAttribute(en() ? 'data-en' : 'data-ja') : '');
       if (!fViewing.hidden) {
         [1, 2, 3].forEach(function (n) {
-          var m = optText(fForm.querySelector('[name="date' + n + '_month"]'));
-          var d = fForm.querySelector('[name="date' + n + '_day"]').value;
-          var tm = fForm.querySelector('input[name="date' + n + '_time"]:checked');
-          var tt = tm ? (tm.value === 'am' ? (en() ? 'A.M. (10:00–12:00)' : '午前（10:00〜12:00）') : (en() ? 'P.M. (12:00–17:00)' : '午後（12:00〜17:00）')) : '';  // 内覧できる時間は 10:00〜17:00
-          var v = m ? (en() ? (d ? m.replace(' ', ' ' + d + ', ') : m) : m + (d ? d + '日' : '')) + (tt ? ' ' + tt : '') : '';  // EN は December 5, 2026
+          var r = dateRows[n - 1], d = r.input.value ? fmtDate(r.input.value) : '', tm = r.time.value;
+          var v = d && tm ? d + (en() ? ', ' : '') + tm : d || tm;  // JA は 2026年12月5日（土）14:00 / EN は Sat, 5 Dec 2026, 14:00
           add('第' + n + '希望（日本時間）', ['1st', '2nd', '3rd'][n - 1] + ' choice (Japan time)', v);
         });
       }
       add('ご質問・ご要望', 'Message', fForm.querySelector('[name="message"]').value.trim());
       add('お名前', 'Name', (fForm.querySelector('[name="family"]').value + ' ' + fForm.querySelector('[name="given"]').value).trim());
+      if (!en()) add('ふりがな', 'Furigana', fKana.value.trim());
       add('お住まいの国・地域', 'Country', fCountry.value === 'OTHER' ? fCountryOther.value.trim() : optText(fCountry));
       add('メールアドレス', 'Email', fEmail.value.trim());
       add('電話番号', 'Phone', fForm.querySelector('[name="tel"]').value.trim());
