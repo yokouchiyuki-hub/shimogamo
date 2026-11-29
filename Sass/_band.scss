@@ -143,7 +143,7 @@
     &--view picture { height: 125vw; }
     &--view::after { height: 125vw; }
     &--view .p-band__foot { padding: 28px var(--gutter) 44px; }
-    &--loop { aspect-ratio: 4 / 5; }
+    &--loop { aspect-ratio: 4 / 5; min-height: 0; }  // 最小の高さ 420px が比率で横幅に移り、幅 320px の端末で横にはみ出すのを防ぐ
   }
 }
 

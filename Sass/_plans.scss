@@ -12,6 +12,7 @@
     align-items: start;
     padding: fluid(28, 48) 0;  // 上下で「段と段の間隔」fluid(56, 96) になる
     border-bottom: 1px solid var(--line);
+    &:last-child { border-bottom: 0; }  // 最後の階は部屋一覧の線で終える(下にもう1本線を出さない)
   }
   // 図面は上端にそろえ、左の説明を読む間はヘッダーの下に留める
   &__fig { position: sticky; top: calc(#{$header-h} + 32px); display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 16px; }
@@ -61,6 +62,8 @@
     gap: 12px;
     margin-top: 12px;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: none;  // 端まで送ったらそこで止める(iPhone の跳ね返りで写真のない空白を見せない・ページごと横に動かさない)
     // 端末のスクロールバーは隠し(iPhone・Mac では普段見えないため)、下に常に見える進み具合のバーと矢印を出す(main.js)
     scrollbar-width: none;
     &::-webkit-scrollbar { display: none; }
@@ -85,6 +88,7 @@
     height: 28px;
     cursor: pointer;
     touch-action: none;
+    overflow: hidden;  // つまみはバーの中だけで動かす
     &::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba($c-sumi, .14); }
   }
   &__strip-thumb {
@@ -129,6 +133,9 @@
     line-height: 1.6;
     [data-lang="en"] { font-family: $f-en; font-size: 17px; line-height: 1.4; }
   }
+  // 部屋一覧の最後の線は、階の区切り線と二重にならないよう消す(最後の階だけは一覧を線で閉じる)
+  &__room:last-child { border-bottom: 0; }
+  &__row:last-child &__room:last-child { border-bottom: 1px solid var(--line); }
   &__area { flex: none; text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
   &__total {
     display: flex;

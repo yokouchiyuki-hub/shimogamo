@@ -30,31 +30,6 @@
   &--shironezumi { --bg: #{$c-shironezumi}; }
 }
 
-// 地の色名ラベル(右上)
-.c-swatch {
-  position: absolute;
-  top: fluid(24, 40);  // 375px(24) → 1440px(40)
-  right: var(--gutter);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: $f-sans;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: .04em;
-  line-height: 1;
-  color: var(--sub);
-  &__dot {
-    display: block;
-    width: 10px;
-    height: 10px;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    background: var(--bg);
-  }
-}
-
 // ---------- 見出し ----------
 // 章番号 / 英語見出し / 漢字エンブレム / 縦書き日本語
 .p-head {
@@ -74,6 +49,8 @@
     text-transform: uppercase;
     line-height: 1.6;
     color: var(--sub);
+    // SP: 英語のラベル(例 06 — CRAFT & PROGRESS)が2行に割れないよう、飾り線と字間を少し詰める
+    @include mq(767) { gap: 10px; letter-spacing: .14em; }
   }
   // 日本語のラベルは明朝・字間広めで、英語より少し大きく
   &__label [data-lang="ja"] {
@@ -97,6 +74,8 @@
     height: 1px;
     background: currentColor;
     opacity: .6;
+    @include mq(767) { width: 24px; }
+    @include mq(400) { [lang="en"] & { display: none; } }  // 幅の狭い端末の英語表示では、飾り線を省いて1行に収める
   }
   &__en {
     margin-top: 14px;

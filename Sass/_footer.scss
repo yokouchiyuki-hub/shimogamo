@@ -1,20 +1,24 @@
 @use 'base' as *;
 
-// フッター: 項目は置かず、下鴨のロゴの下にプリンシパルホームのロゴ(公式サイトへのリンク)を縦に並べる
+// フッター: 項目は置かず、下鴨のロゴとプリンシパルホームのロゴ(公式サイトへのリンク)を並べる。PC・タブレットは横並び(間に細い縦線)、SP は縦並び
 // 地はこれまでの墨色。ロゴは白に色を変えた SVG(img/principal-home_wt.svg)
 .l-footer {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: fluid(28, 40);  // 下鴨ロゴの下に会社ロゴ
+  gap: fluid(28, 64);  // 375px(28) → 1440px(64)
+  @include mq(767) { flex-direction: column; }  // SP: 下鴨ロゴの下に会社ロゴ
   &__logo img { display: block; width: auto; height: fluid(110, 150); }  // 375px(110) → 1440px(150)
   padding: fluid(40, 56) $gutter;  // 375px(40) → 1440px(56)
   background: $c-foot;
   @include mq(768) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }  // SP: 下は 70px(クライアント指定。フッターでは内覧予約の帯は隠れている)
   &__brand {
-    display: block;
-    transition: opacity .3s;
-    &:hover { opacity: .7; }
-    img { display: block; width: fluid(180, 240); height: auto; }  // 375px(180) → 1440px(240)
+    display: flex;
+    align-items: center;
+    gap: fluid(28, 64);
+    // 2つのロゴの間の細い縦線(横並びのときだけ)
+    &::before { content: ""; display: block; width: 1px; height: 64px; background: rgba($c-kinari, .28); @include mq(767) { display: none; } }
+    &:hover img { opacity: .7; }
+    img { display: block; width: fluid(180, 240); height: auto; transition: opacity .3s; }  // 375px(180) → 1440px(240)
   }
 }

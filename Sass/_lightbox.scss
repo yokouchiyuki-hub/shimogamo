@@ -57,8 +57,11 @@ html:has(.p-lightbox[open]) .l-fixed { display: none; }
     text-align: center;
     color: rgba($c-kinari, .82);
     [data-lang="en"] { font-family: $f-en; font-size: 14px; font-style: italic; letter-spacing: .01em; }
-    .p-place { display: flex; flex-direction: column; align-items: center; }
-    .p-place__ro, .p-place__en { font-family: $f-en; font-size: 14px; font-style: italic; }
+    // 地名(英語表示のとき): 日本語の地名 / 改行 / 英語の説明 の2行。ローマ字読みは拡大時には出さない
+    .p-place__line, .p-place__en { display: block; }
+    .p-place__ja { font-size: 15px; letter-spacing: .08em; color: $c-kinari; }
+    .p-place__ro { display: none; }
+    .p-place__en { margin-top: 4px; font-family: $f-en; font-size: 15px; font-style: italic; }
     .p-place__tag { display: none; }
     .p-marquee__no { margin-right: 10px; font-family: $f-en; }
   }

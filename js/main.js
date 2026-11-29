@@ -906,10 +906,12 @@
       ui.hidden = max <= 2;
       if (ui.hidden) return;
       var ratio = strip.clientWidth / strip.scrollWidth;
+      // iPhone の端での跳ね返り中は scrollLeft が 0 未満・最大値超えになるので、0〜最大に収めてからつまみの位置を出す(バーの外へはみ出さない)
+      var pos = Math.max(0, Math.min(max, strip.scrollLeft));
       thumb.style.width = (ratio * 100) + '%';
-      thumb.style.left = ((strip.scrollLeft / strip.scrollWidth) * 100) + '%';
-      prev.disabled = strip.scrollLeft <= 2;
-      next.disabled = strip.scrollLeft >= max - 2;
+      thumb.style.left = ((pos / max) * (1 - ratio) * 100) + '%';
+      prev.disabled = pos <= 2;
+      next.disabled = pos >= max - 2;
     };
     strip.addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
     addEventListener('resize', update);

@@ -67,6 +67,12 @@
     .p-craft__shot--b { grid-column: 6 / -1; grid-row: 1; }
     .p-craft__shot--c { grid-column: 6 / span 3; grid-row: 2; }
     .p-craft__shot--d { grid-column: 9 / -1; grid-row: 2; }
+    // 螺旋階段の2枚は縦の写真。向きは変えず、横長の枠に合わせて切り抜く(拡大ポップアップでは縦のまま全体を見せる)
+    .p-craft__shot--c img, .p-craft__shot--d img { aspect-ratio: 4 / 3; object-fit: cover; }
+    // 下段の小2枚は高さをそろえる(幅の狭い左の1枚を、右の1枚の高さに合わせて切り抜く)
+    .p-craft__shot--c { position: relative; align-self: stretch; }
+    .p-craft__shot--c picture { position: absolute; inset: 0; }
+    .p-craft__shot--c img { height: 100%; aspect-ratio: auto; }
   }
   // 外観: 大(ほぼ正方形)+ 縦長
   &__shots--exterior {
@@ -86,7 +92,8 @@
     &__top { grid-template-columns: 1fr; row-gap: 32px; }
     &__shots { grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
     &__shots &__shot { grid-column: auto; grid-row: auto; align-self: start; }
-    &__shot img { aspect-ratio: 4 / 5; object-fit: cover; }
+    &__shots--framing &__shot--c { position: static; align-self: start; picture { position: static; } }
+    &__shot img, &__shots--framing &__shot img { aspect-ratio: 4 / 5; object-fit: cover; }
     &__shot .p-caption { margin-top: 6px; min-height: 2.8em; }
     // 内装(3枚): 縦長2枚を上段に、正方形に近い1枚を下段の全幅(3:2)に
     &__shots--interior &__shot--a { grid-column: 1; grid-row: 1; }
