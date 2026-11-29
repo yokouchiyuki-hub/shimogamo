@@ -5,7 +5,7 @@
   &__box {
     position: relative;
     container-type: inline-size;
-    background: #fff;
+    background: #FDFBF6;  // 着色した図面の地(ほんのり生成り)に合わせる
     color: $c-sumi;
   }
   &__box img { width: 100%; }
@@ -17,7 +17,7 @@
     transform: translate(-50%, -50%);
     visibility: hidden;  // JS が位置を入れてから表示する
     padding: 1px 4px;
-    background: rgba(#fff, .82);
+    background: rgba(#FDFBF6, .82);
     font-family: $f-ja;
     font-size: clamp(8px, .95cqw, 13px);
     line-height: 1.35;
@@ -34,7 +34,7 @@
   // SP は図が小さいので面積は出さず(図の下の部屋一覧にある)、英語の字間を詰めて重なりを防ぐ
   .p-plans & {
     // 本文の図は小さいので、文字は小さめ・下地は薄めにして、間取りの線が隠れないようにする(拡大ポップアップは従来の大きさ)
-    .c-plan__label { padding: 0 3px; background: rgba(#fff, .62); font-size: clamp(7px, .8cqw, 11px); letter-spacing: .02em; }
+    .c-plan__label { padding: 0 3px; background: rgba(#FDFBF6, .6); font-size: clamp(7px, .8cqw, 11px); letter-spacing: .02em; }
     .c-plan__label--xs { font-size: clamp(6px, .6cqw, 9px); padding: 0 1px; }
     .c-plan__label--v { padding: 2px 0; }
     @include mq(767) {
