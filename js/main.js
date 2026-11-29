@@ -212,7 +212,7 @@
         imgs[j].removeAttribute('data-src');
       }
     };
-    // SP・iPad: 図の大きさを「縮小・拡大・全体」ボタンで変える(100%〜300%)。拡大・縮小しても見ている中心を保つ
+    // PC・SP: 図の大きさを「縮小・拡大・全体」ボタンで変える(100%〜300%)。拡大・縮小しても見ている中心を保つ
     var PLAN_ZOOMS = [1, 1.5, 2, 2.5, 3];
     var planZoomI = 0;
     var zoomVal = planModal.querySelector('[data-plan-zoom-val]');
@@ -241,6 +241,26 @@
       if (!b) return;
       var d = +b.getAttribute('data-plan-zoom');
       setPlanZoom(d === 0 ? 0 : planZoomI + d);
+    });
+    // PC(マウス): 拡大した図はドラッグでも動かせる
+    Array.prototype.forEach.call(planModal.querySelectorAll('.p-planmodal__scroll .c-plan, .p-planmodal .c-plan'), function (sc) {
+      var down = false, sx = 0, sy = 0, sl = 0, st = 0;
+      var can = function () { return sc.scrollWidth > sc.clientWidth + 1 || sc.scrollHeight > sc.clientHeight + 1; };
+      sc.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || !can()) return;
+        down = true; sx = e.clientX; sy = e.clientY; sl = sc.scrollLeft; st = sc.scrollTop;
+        sc.classList.add('is-panning');
+        try { sc.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      });
+      sc.addEventListener('pointermove', function (e) {
+        if (down) { sc.scrollLeft = sl - (e.clientX - sx); sc.scrollTop = st - (e.clientY - sy); }
+        else sc.classList.toggle('is-pannable', can());
+      });
+      var end = function () { down = false; sc.classList.remove('is-panning'); };
+      sc.addEventListener('pointerup', end);
+      sc.addEventListener('pointercancel', end);
+      sc.addEventListener('dragstart', function (e) { e.preventDefault(); });
     });
     var centerPlan = function () {};  // 開いたときは全体表示(100%)から
     var selectPlanTab = function (tab, focus) {

@@ -10,49 +10,48 @@
   }
   &__box img { width: 100%; }
   &__north { position: absolute; top: 8px; left: 8px; width: 28px; height: auto; color: $c-sumi; }
+  // 部屋名: 販売用図面にならい、ゴシック体で図面に直接のせる(白い下地は敷かず、地色の細いふちどりで線から浮かせる)
   &__label {
     position: absolute;
     left: calc(var(--x) * 1%);
     top: calc(var(--y) * 1%);
     transform: translate(-50%, -50%);
     visibility: hidden;  // JS が位置を入れてから表示する
-    padding: 1px 4px;
-    background: rgba(#FDFBF6, .6);
-    font-family: $f-ja;
-    font-size: clamp(7px, .72cqw, 11px);  // 間取りの線が隠れないよう小さめに
-    line-height: 1.35;
-    letter-spacing: .04em;
+    font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", Meiryo, sans-serif;
+    font-size: clamp(7px, 1.05cqw, 15px);  // 図の幅に対する比率は販売用図面と同じくらい
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: .02em;
+    color: #3B3733;
     text-align: center;
     white-space: nowrap;
+    text-shadow: 0 0 2px #FDFBF6, 0 0 2px #FDFBF6, 0 0 3px #FDFBF6;
     &.is-placed { visibility: visible; }
-    // 英語表示は販売用図面にならい、ゴシックの大文字(GARDEN / BED ROOM など)。面積は㎡のみ
-    [data-lang="en"] { font-family: $f-sans; letter-spacing: .04em; text-transform: uppercase; font-size: .86em; }
-    &--xs { font-size: clamp(6px, .56cqw, 9px); padding: 0 2px; }
-    &--v { writing-mode: vertical-rl; letter-spacing: .12em; padding: 4px 1px; }
+    [data-lang="en"] { text-transform: uppercase; }
+    &--xs { font-size: clamp(6px, .75cqw, 11px); }
+    &--v { writing-mode: vertical-rl; letter-spacing: .08em; }
   }
   &__name { display: block; }
-  // 本文の FLOOR PLANS にも部屋名を重ねる(販売用図面 PPTX の部屋名の位置。日本語表示は日本語、英語表示は英語)
+  &__area { display: block; font-size: .88em; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  // SP の本文の図: 文字を一段小さく、1階の BATH は洗面と重ならないよう少し左へ
   .p-plans & {
-    // 本文の図は小さいので、文字は小さめ・下地は薄めにして、間取りの線が隠れないようにする(拡大ポップアップは従来の大きさ)
-    .c-plan__label { padding: 0 2px; background: rgba(#FDFBF6, .5); font-size: clamp(6px, .62cqw, 9px); letter-spacing: .02em; line-height: 1.25; }
-    .c-plan__label--xs { font-size: clamp(5px, .5cqw, 8px); padding: 0 1px; }
-    .c-plan__label--v { padding: 2px 0; }
-    // SP の英語は字間を詰め、1階の BATH は洗面と重ならないよう少し左へ
     @include mq(767) {
+      .c-plan__label { font-size: 6px; }  // 図が小さいので、重ならない大きさに(細かく見るときは「拡大して見る」)
+      .c-plan__label--xs { font-size: 5px; }
       .c-plan__label [data-lang="en"] { letter-spacing: 0; }
       [lang="en"] & .c-plan__label--sp-left { left: calc((var(--x) - 1.2) * 1%); }
     }
   }
-  // ポップアップ(SP・iPad): 図の大きさを「縮小・拡大」ボタンで変える(--plan-zoom、main.js)。拡大したら縦横にスクロール
+  // ポップアップ(PC・SP とも): 図の大きさを「縮小・拡大」ボタンで変える(--plan-zoom、main.js)。拡大したら縦横にスクロール(PC はドラッグでも動かせる)
   .p-planmodal & {
-    @include mq(1024) {
-      overflow: auto;
-      max-height: 62dvh;
-      overscroll-behavior: contain;
-      .c-plan__box { width: calc(100% * var(--plan-zoom, 1)); }
-    }
+    overflow: auto;
+    max-height: 62vh;
+    max-height: 62dvh;
+    overscroll-behavior: contain;
+    .c-plan__box { width: calc(100% * var(--plan-zoom, 1)); }
+    &.is-pannable { cursor: grab; }
+    &.is-panning { cursor: grabbing; user-select: none; }
   }
-  &__area { display: block; font-size: .86em; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 }
 
 // ---------- 間取りポップアップ ----------
@@ -91,8 +90,8 @@ html:has(.p-planmodal[open]) { overflow: hidden; }
     &[aria-selected="true"] { background: $c-sumi; border-color: $c-sumi; color: $c-shironeri; }
   }
   &__hint { display: none; margin-top: 10px; font-size: 12px; letter-spacing: .08em; color: rgba($c-sumi, .66); [data-lang="en"] { font-family: $f-en; font-size: 14px; } }
-  // 図の大きさ(SP・iPad のみ)
-  &__zoom { display: none; align-items: center; gap: 8px; margin-top: 16px; }
+  // 図の大きさ(PC・SP とも)
+  &__zoom { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
   &__zoom-btn {
     display: grid;
     place-items: center;
@@ -113,10 +112,7 @@ html:has(.p-planmodal[open]) { overflow: hidden; }
     letter-spacing: .08em;
     [data-lang="en"] { font-family: $f-sans; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
   }
-  @include mq(1024) {
-    &__zoom { display: flex; }
-    &__hint:not([hidden]) { display: block; }
-  }
+  &__hint:not([hidden]) { display: block; }
   &__panel { margin-top: 20px; }
   &__area {
     display: flex;
