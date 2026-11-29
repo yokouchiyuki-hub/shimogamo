@@ -835,11 +835,23 @@
         var ok = el.type === 'checkbox' ? el.checked : (el.value.trim() !== '' && el.checkValidity());
         if (!mark(el, ok) && !bad) bad = el;
       });
+      // 内覧予約のときは、第1希望(月・日・午前/午後)が必須。第2・第3希望は任意
+      if (!fViewing.hidden) {
+        ['month', 'day'].forEach(function (k) {
+          var el = fForm.querySelector('[name="date1_' + k + '"]');
+          if (!mark(el, el.value !== '') && !bad) bad = el;
+        });
+        var amp = fForm.querySelector('[data-form-date1] .p-form__ampm');
+        var tOk = !!fForm.querySelector('input[name="date1_time"]:checked');
+        amp.classList.toggle('is-invalid', !tOk);
+        if (!tOk && !bad) bad = amp.querySelector('input');
+      }
       if (!fCountryOther.hidden && !mark(fCountryOther, fCountryOther.value.trim() !== '') && !bad) bad = fCountryOther;
       if (fEmail2.value && !mark(fEmail2, fEmail2.value.trim() === fEmail.value.trim()) && !bad) bad = fEmail2;
       return bad;
     };
     fForm.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') mark(e.target, e.target.value.trim() !== ''); });
+    fForm.addEventListener('change', function (e) { if (e.target.name === 'date1_time') e.target.closest('.p-form__ampm').classList.remove('is-invalid'); });
 
     // 確認画面の一覧を作る
     var esc = function (t) { var d = doc.createElement('div'); d.textContent = t; return d.innerHTML; };

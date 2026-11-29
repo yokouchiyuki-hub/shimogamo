@@ -110,7 +110,7 @@ html:has(.p-formmodal[open]) .l-fixed { display: none; }
     appearance: none;
     &::placeholder { color: rgba($c-sumi, .4); }
     &:focus { outline: 2px solid $c-gold; outline-offset: 0; border-color: $c-gold; }
-    &[aria-invalid="true"] { border-color: #A33; background: #FFF8F6; }
+    &[aria-invalid="true"] { border-color: #A33; background-color: #FFF8F6; }  // 背景色だけ変える(プルダウンの矢印は残す)
     &[hidden] { display: none; }
   }
   &__select {
@@ -134,6 +134,27 @@ html:has(.p-formmodal[open]) .l-fixed { display: none; }
   &__date > .p-form__select:first-of-type { grid-area: month; }
   &__date > .p-form__select--day { grid-area: day; }
   &__ampm { grid-area: time; display: flex; gap: 8px; }
+  &__ampm.is-invalid .p-form__pill > span { border-color: #A33; background: #FFF8F6; }
+  // 第2・第3希望は、押すと開く欄に収める
+  &__more { border-top: 1px dashed $c-line-lt; }
+  &__more-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    font-size: 13.5px;
+    letter-spacing: .08em;
+    list-style: none;
+    cursor: pointer;
+    &::-webkit-details-marker { display: none; }
+    [data-lang="en"] { font-family: $f-en; font-size: 15.5px; letter-spacing: .02em; }
+    // ＋/－ の印(開くと－)
+    &::before { content: ""; flex: none; width: 18px; height: 18px; border: 1px solid rgba($c-sumi, .4); background: linear-gradient(currentColor, currentColor) center / 8px 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 8px no-repeat; }
+    .p-form__more[open] &::before { background: linear-gradient(currentColor, currentColor) center / 8px 1px no-repeat; }
+    .p-form__opt { margin-left: 2px; [data-lang] { font-family: $f-sans; font-size: 10px; letter-spacing: .1em; } }
+  }
+  &__more-btn + .p-form__date { border-top: 1px dashed $c-line-lt; }
+  &__link { text-decoration: underline; text-underline-offset: 3px; &:hover { color: $c-gold; } }
   &__fieldset[hidden], &__field[hidden] { display: none; }
   // 選択肢(ご用件・午前/午後)
   &__choices { display: flex; flex-wrap: wrap; gap: 8px; }
