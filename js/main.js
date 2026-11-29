@@ -775,8 +775,9 @@
   }
 
   /* ---------- 内覧予約・お問い合わせのフォーム(ポップアップ) ---------- */
-  // 開く: SP の追従 CTA / お問い合わせの「内覧予約」「カタログ請求」。1 入力 → 2 確認 の順に進む。
-  // 送信の仕組みはまだ入れていない(確認画面の「送信する」は押せない)
+  // 開く: 内覧予約・カタログ請求のボタン。1 入力 → 2 確認 → 3 完了(thanks.html)の順に進む。
+  // FORM_ENDPOINT が空のあいだは、どこにも送らずに完了ページへ進む(確認用)。送信先が決まったら URL を入れる
+  var FORM_ENDPOINT = '';
   var formModal = doc.getElementById('formmodal');
   if (formModal && typeof formModal.showModal === 'function') {
     var fForm = formModal.querySelector('form');
@@ -818,8 +819,11 @@
     // 希望日は「内覧予約」のときだけ / 国「その他」のときは入力欄を出す
     var syncForm = function () {
       var t = fForm.querySelector('input[name="type"]:checked');
-      fViewing.hidden = !(t && t.value === 'viewing');
+      var type = t ? t.value : 'viewing';
+      fViewing.hidden = type !== 'viewing';
       fCountryOther.hidden = fCountry.value !== 'OTHER';
+      // 送信ボタンと、その下の「送信後の流れ」はご用件に合わせる
+      Array.prototype.forEach.call(fForm.querySelectorAll('[data-form-for]'), function (el) { el.hidden = el.getAttribute('data-form-for') !== type; });
     };
     fForm.addEventListener('change', syncForm);
 
@@ -846,7 +850,6 @@
         amp.classList.toggle('is-invalid', !tOk);
         if (!tOk && !bad) bad = amp.querySelector('input');
       }
-      if (!fCountryOther.hidden && !mark(fCountryOther, fCountryOther.value.trim() !== '') && !bad) bad = fCountryOther;
       if (fEmail2.value && !mark(fEmail2, fEmail2.value.trim() === fEmail.value.trim()) && !bad) bad = fEmail2;
       return bad;
     };
@@ -867,8 +870,8 @@
           var d = fForm.querySelector('[name="date' + n + '_day"]').value;
           var tm = fForm.querySelector('input[name="date' + n + '_time"]:checked');
           var tt = tm ? (tm.value === 'am' ? (en() ? 'A.M.' : '午前') : (en() ? 'P.M.' : '午後')) : '';
-          var v = m ? (en() ? m + (d ? ' ' + d : '') : m + (d ? d + '日' : '')) + (tt ? ' ' + tt : '') : '';
-          add('第' + n + '希望', ['1st', '2nd', '3rd'][n - 1] + ' choice', v);
+          var v = m ? (en() ? (d ? m.replace(' ', ' ' + d + ', ') : m) : m + (d ? d + '日' : '')) + (tt ? ' ' + tt : '') : '';  // EN は December 5, 2026
+          add('第' + n + '希望（日本時間）', ['1st', '2nd', '3rd'][n - 1] + ' choice (Japan time)', v);
         });
       }
       add('ご質問・ご要望', 'Message', fForm.querySelector('[name="message"]').value.trim());
@@ -885,7 +888,36 @@
       setStep(2);
     });
     fForm.querySelector('[data-form-back]').addEventListener('click', function () { setStep(1); });
-    fForm.addEventListener('submit', function (e) { e.preventDefault(); });  // 送信の仕組みは未設定
+
+    // 送信 → 完了ページ(thanks.html?type=…)。個人情報は URL に載せない
+    var fSubmit = fForm.querySelector('[data-form-submit]');
+    var fSending = fSubmit.querySelector('.p-form__sending');
+    var fError = fForm.querySelector('[data-form-error]');
+    fForm.querySelector('[data-form-testnote]').hidden = !!FORM_ENDPOINT;
+    var sending = false;
+    var setSending = function (on) {
+      sending = on;
+      fSubmit.disabled = on;
+      fSending.hidden = !on;
+      fSubmit.classList.toggle('is-sending', on);
+    };
+    var goThanks = function () {
+      var t = fForm.querySelector('input[name="type"]:checked');
+      location.href = 'thanks.html?type=' + encodeURIComponent(t ? t.value : 'viewing') + '&lang=' + root.lang;
+    };
+    fForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending || fForm.getAttribute('data-form-step') !== '2') return;
+      fError.hidden = true;
+      if (!FORM_ENDPOINT) { goThanks(); return; }
+      setSending(true);
+      var data = new FormData(fForm);
+      data.append('lang', root.lang);
+      data.append('page', location.origin + location.pathname);
+      fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+        .then(function (res) { if (!res.ok) throw new Error(res.status); goThanks(); })
+        .catch(function () { setSending(false); fError.hidden = false; });
+    });
   }
 
   /* ---------- SP: iOS Safari の下のツールバーに追従 CTA が隠れないよう持ち上げる(pr-h.net/catalog/ と同じ方法) ---------- */

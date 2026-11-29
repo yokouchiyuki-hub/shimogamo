@@ -191,13 +191,19 @@ html:has(.p-formmodal[open]) .l-fixed { display: none; }
   &__submit, &__back {
     width: 100%;
     min-height: 52px;
+    padding: 8px 12px;
     font-size: 15px;
+    line-height: 1.5;  // 英語のボタン名が2行になっても詰まって見えないように
     letter-spacing: .2em;
     [data-lang="en"] { font-family: $f-sans; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
   }
   &__submit { margin-top: 28px; background: $c-sumi; color: $c-kinari; &:disabled { opacity: .45; cursor: not-allowed; } }
   &__back { border: 1px solid $c-sumi; }
   &__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; .p-form__submit { margin-top: 0; } }
+  &__submit.is-sending [data-form-for] { display: none; }
+  // 送信ボタンの下: 送信したあとに何が起きるか(予約はメールで確定)
+  &__after { margin-top: 14px; font-size: 13px; line-height: 1.8; [data-lang="en"] { font-family: $f-en; font-size: 15px; line-height: 1.5; } }
+  &__error { color: #A33; }
   &__note { margin-top: 14px; font-size: 12.5px; line-height: 1.7; color: rgba($c-sumi, .7); [data-lang="en"] { font-family: $f-en; font-size: 14px; } }
   // 確認画面
   &__review {

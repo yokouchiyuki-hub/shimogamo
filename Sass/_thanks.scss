@@ -1,0 +1,94 @@
+@use 'base' as *;
+
+// ---------- 送信完了ページ(thanks.html) ----------
+// 画面の高さいっぱいに広げ、フッターを一番下へ。文面は ?type= で切り替わる(js/thanks.js)
+.p-thanks-page { background: $c-shironeri; }
+.p-thanks-wrap { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+.l-thanks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(fluid(16, 28) + env(safe-area-inset-top)) $gutter fluid(16, 28);
+  &__logo img { width: 96px; height: auto; @media (min-width: 768px) { width: 120px; } }
+  &__lang {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: $f-sans;
+    font-size: 12px;
+    letter-spacing: .06em;
+    button { opacity: .5; transition: opacity .3s; }
+    button[aria-pressed="true"] { opacity: 1; }
+  }
+}
+
+.p-thanks {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: fluid(24, 48) 20px fluid(64, 112);
+  text-align: center;
+  &__steps { display: flex; gap: 6px; margin: 0 0 fluid(40, 64); }
+  &__step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 4px;
+    border-bottom: 2px solid $c-line-lt;
+    color: rgba($c-sumi, .45);
+    font-size: 13px;
+    letter-spacing: .12em;
+    [data-lang="en"] { font-family: $f-en; font-size: 15px; letter-spacing: .02em; }
+    &.is-current { border-color: $c-gold; color: $c-sumi; }
+  }
+  &__step-no { font-family: $f-en; font-size: 18px; line-height: 1; }
+  &__label { font-family: $f-en; font-size: fluid(14, 16); letter-spacing: .32em; color: $c-gold; margin-bottom: 16px; }
+  &__variant[hidden] { display: none; }
+  &__title {
+    font-size: fluid(18, 28);
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: .08em;
+    text-wrap: balance;
+    margin-bottom: fluid(24, 32);
+    [data-lang="en"] { font-family: $f-en; font-size: fluid(26, 34); font-weight: 400; line-height: 1.35; letter-spacing: .01em; }
+  }
+  &__lead {
+    font-size: fluid(14, 15);
+    line-height: 2.1;
+    text-align: left;
+    &[data-lang="en"] { font-family: $f-en; font-size: fluid(17, 19); line-height: 1.75; letter-spacing: .01em; }
+  }
+  &__notes {
+    display: grid;
+    gap: 10px;
+    margin: fluid(32, 44) 0 0;
+    padding: 18px 20px;
+    background: rgba($c-kinari, .7);
+    text-align: left;
+    li { position: relative; padding-left: 1.2em; font-size: 13px; line-height: 1.9; color: rgba($c-sumi, .8);
+      &::before { content: "・"; position: absolute; left: 0; }
+      [data-lang="en"] { font-family: $f-en; font-size: 16px; line-height: 1.6; letter-spacing: .01em; }
+    }
+  }
+  &__back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 320px;
+    max-width: 100%;
+    height: 56px;
+    margin: fluid(36, 48) auto 0;
+    border: 1px solid $c-sumi;
+    color: $c-sumi;
+    font-size: 15px;
+    letter-spacing: .12em;
+    transition: background-color .3s, color .3s;
+    &:hover { background: $c-sumi; color: $c-shironeri; }
+    [data-lang="en"] { font-family: $f-sans; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+  }
+}
