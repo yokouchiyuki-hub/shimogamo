@@ -992,7 +992,8 @@ src="https://www.facebook.com/tr?id=954407957033133&ev=PageView&noscript=1"
       </div>
       <div class="p-contact__links">
         <a class="p-contact__btn" href="#formmodal" data-form-open="viewing"><span class="p-contact__btn-en" data-lang="en">Private Viewing</span><span class="p-contact__btn-ja">内覧予約</span></a>
-        <a class="p-contact__btn" href="#formmodal" data-form-open="brochure"><span class="p-contact__btn-en" data-lang="en">Request a Brochure</span><span class="p-contact__btn-ja">カタログ請求</span></a>
+        <!-- 資料請求: 請求できる資料ができるまで非表示（hidden を外すと戻る） -->
+        <a class="p-contact__btn" href="#formmodal" data-form-open="brochure" hidden><span class="p-contact__btn-en" data-lang="en">Request a Brochure</span><span class="p-contact__btn-ja">カタログ請求</span></a>
       </div>
       <p class="p-contact__sub"><span data-lang="ja"><span class="u-phrase">プリンシパルホームでは、</span><span class="u-phrase">新築・リノベーションのご相談も</span><span class="u-phrase">承っております。</span></span><span data-lang="en">Principal Home also welcomes enquiries about new builds and renovations.</span></p>
     </div>
@@ -1030,7 +1031,7 @@ src="https://www.facebook.com/tr?id=954407957033133&ev=PageView&noscript=1"
           <legend class="p-form__label"><span data-lang="ja">ご用件</span><span data-lang="en">Enquiry</span><span class="p-form__req"><span data-lang="ja">必須</span><span data-lang="en">Required</span></span></legend>
           <div class="p-form__choices">
             <label class="p-form__pill"><input type="radio" name="type" value="viewing" data-ja="内覧予約" data-en="Private viewing" checked><span><span data-lang="ja">内覧予約</span><span data-lang="en">Private viewing</span></span></label>
-            <label class="p-form__pill"><input type="radio" name="type" value="brochure" data-ja="資料請求" data-en="Brochure"><span><span data-lang="ja">資料請求</span><span data-lang="en">Brochure</span></span></label>
+            <label class="p-form__pill" hidden><input type="radio" name="type" value="brochure" disabled data-ja="資料請求" data-en="Brochure"><span><span data-lang="ja">資料請求</span><span data-lang="en">Brochure</span></span></label>
             <label class="p-form__pill"><input type="radio" name="type" value="question" data-ja="その他のご質問" data-en="Other question"><span><span data-lang="ja">その他のご質問</span><span data-lang="en">Other question</span></span></label>
           </div>
         </fieldset>

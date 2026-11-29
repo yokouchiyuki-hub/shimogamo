@@ -56,6 +56,7 @@
     &:hover { background: $c-kinari; color: $c-sumi; }
     &-en { font-family: $f-en; font-size: 20px; letter-spacing: .04em; }
     &-ja { font-size: 11px; letter-spacing: .14em; }
+    &[hidden] { display: none; }  // 資料請求は資料ができるまで非表示
   }
   // 「ください。」だけの行を防ぐ: 日本語は文節で改行し、行の長さをそろえる
   &__body p, &__lead { text-wrap: balance; }
