@@ -17,9 +17,9 @@
     transform: translate(-50%, -50%);
     visibility: hidden;  // JS が位置を入れてから表示する
     padding: 1px 4px;
-    background: rgba(#FDFBF6, .82);
+    background: rgba(#FDFBF6, .6);
     font-family: $f-ja;
-    font-size: clamp(8px, .95cqw, 13px);
+    font-size: clamp(7px, .72cqw, 11px);  // 間取りの線が隠れないよう小さめに
     line-height: 1.35;
     letter-spacing: .04em;
     text-align: center;
@@ -27,15 +27,15 @@
     &.is-placed { visibility: visible; }
     // 英語表示は販売用図面にならい、ゴシックの大文字(GARDEN / BED ROOM など)。面積は㎡のみ
     [data-lang="en"] { font-family: $f-sans; letter-spacing: .04em; text-transform: uppercase; font-size: .86em; }
-    &--xs { font-size: clamp(7px, .7cqw, 10px); padding: 0 2px; }
+    &--xs { font-size: clamp(6px, .56cqw, 9px); padding: 0 2px; }
     &--v { writing-mode: vertical-rl; letter-spacing: .12em; padding: 4px 1px; }
   }
   &__name { display: block; }
   // 本文の FLOOR PLANS にも部屋名を重ねる(販売用図面 PPTX の部屋名の位置。日本語表示は日本語、英語表示は英語)
   .p-plans & {
     // 本文の図は小さいので、文字は小さめ・下地は薄めにして、間取りの線が隠れないようにする(拡大ポップアップは従来の大きさ)
-    .c-plan__label { padding: 0 3px; background: rgba(#FDFBF6, .6); font-size: clamp(7px, .8cqw, 11px); letter-spacing: .02em; line-height: 1.25; }
-    .c-plan__label--xs { font-size: clamp(6px, .6cqw, 9px); padding: 0 1px; }
+    .c-plan__label { padding: 0 2px; background: rgba(#FDFBF6, .5); font-size: clamp(6px, .62cqw, 9px); letter-spacing: .02em; line-height: 1.25; }
+    .c-plan__label--xs { font-size: clamp(5px, .5cqw, 8px); padding: 0 1px; }
     .c-plan__label--v { padding: 2px 0; }
     // SP の英語は字間を詰め、1階の BATH は洗面と重ならないよう少し左へ
     @include mq(767) {
