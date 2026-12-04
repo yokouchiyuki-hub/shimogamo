@@ -23,11 +23,11 @@
   /* ---------- 言語切替 ---------- */
   var META = {
     ja: {
-      title: '下鴨邸宅｜京都市左京区田中上柳町',
+      title: '下鴨別庵｜京都市左京区田中上柳町',
       desc: '京都・下鴨、高野川のほとりに誕生する三層の邸宅。鴨川デルタと糺の森にほど近い、田中上柳町の住まい。先着申込受付中。'
     },
     en: {
-      title: 'SHIMOGAMO Residence | Tanaka Kamiyanagi-cho, Kyoto',
+      title: 'Shimogamo Betsuan | Tanaka Kamiyanagi-cho, Kyoto',
       desc: 'A three-storey residence on the banks of the Takano River in Shimogamo, Kyoto — close to the Kamo River Delta and Tadasu no Mori. Now accepting applications.'
     }
   };

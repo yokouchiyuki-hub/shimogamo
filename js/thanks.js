@@ -2,7 +2,7 @@
   'use strict';
   var doc = document;
   var root = doc.documentElement;
-  var TITLE = { ja: '送信完了｜下鴨邸宅', en: 'Thank you | Shimogamo Residence' };
+  var TITLE = { ja: '送信完了｜下鴨別庵', en: 'Thank you | Shimogamo Betsuan' };
   var langButtons = doc.querySelectorAll('[data-set-lang]');
 
   function setLang(lang, save) {
