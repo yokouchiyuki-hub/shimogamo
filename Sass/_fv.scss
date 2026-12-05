@@ -23,7 +23,7 @@
     transform: translate(-50%, -50%);
     margin: 0;
     line-height: 0;
-    img { width: auto; height: fluid(200, 340); }  // 375px(200) → 1440px(340)
+    img { width: fluid(250, 460); max-width: 72vw; height: auto; }  // 横長のロゴ(SVG)。375px(250) → 1440px(460)
   }
   &__addr {
     position: absolute;

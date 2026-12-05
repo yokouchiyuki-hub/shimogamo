@@ -8,7 +8,7 @@
   align-items: center;
   gap: fluid(28, 64);  // 375px(28) → 1440px(64)
   @include mq(767) { flex-direction: column; }  // SP: 下鴨ロゴの下に会社ロゴ
-  &__logo img { display: block; width: auto; height: fluid(110, 150); }  // 375px(110) → 1440px(150)
+  &__logo img { display: block; width: fluid(190, 240); height: auto; }  // 横長のロゴ(SVG)。375px(190) → 1440px(240)
   padding: fluid(40, 56) $gutter;  // 375px(40) → 1440px(56)
   background: $c-foot;
   @include mq(768) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }  // SP: 下は 70px(クライアント指定。フッターでは内覧予約の帯は隠れている)

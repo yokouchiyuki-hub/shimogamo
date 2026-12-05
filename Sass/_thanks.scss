@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   padding: calc(fluid(16, 28) + env(safe-area-inset-top)) $gutter fluid(16, 28);
-  &__logo img { width: 96px; height: auto; @media (min-width: 768px) { width: 120px; } }
+  &__logo img { width: 140px; height: auto; @media (min-width: 768px) { width: 170px; } }
   &__lang {
     display: flex;
     align-items: center;

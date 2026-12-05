@@ -37,7 +37,7 @@
     justify-self: start;
     display: block;
     line-height: 0;
-    img { width: auto; height: 44px; }  // 元画像は170px。これ以上大きくしない
+    img { width: auto; height: 40px; }  // 横長のロゴ(SVG)。幅は約124px
   }
   // 透明時は白、is-solid / メニュー展開時は墨
   &__logo-bk { display: none; }
@@ -119,14 +119,14 @@
   @include mq(1024) {
     &__inner { grid-template-columns: 1fr auto auto; column-gap: 0; }
     &__plan--sp { display: inline-flex; margin-right: 6px; }
-    &__logo img { height: 36px; }
+    &__logo img { height: 34px; }
     &__nav, &__right { display: none; }
     &__burger { display: block; }
   }
   // SP: ヘッダーの高さは 50px(クライアント指定)。ロゴもそれに合わせて小さく
   @include mq(768) {
     height: calc(#{$header-h-sp} + env(safe-area-inset-top));
-    &__logo img { height: 30px; }
+    &__logo img { height: 28px; }
     &__plan--sp { margin-right: 9px; }  // ハンバーガーと近すぎないよう、3px 左へ
   }
 }
