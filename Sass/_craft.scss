@@ -86,6 +86,13 @@
     .p-craft__shot--b { grid-column: 5 / span 5; align-self: end; }
     .p-craft__shot--c { grid-column: 10 / -1; }
   }
+  // 外構の仕上げ: 縦長3枚(大・中・小)を下そろえで並べる
+  &__shots--finish {
+    align-items: end;
+    .p-craft__shot--a { grid-column: 1 / span 5; }
+    .p-craft__shot--b { grid-column: 6 / span 4; }
+    .p-craft__shot--c { grid-column: 10 / -1; }
+  }
 
   // タブレット・SP: そろったグリッド(2列、4:5 に切り抜く)。拡大ポップアップは元の比率
   @include mq(1024) {
@@ -100,6 +107,9 @@
     &__shots--interior &__shot--c { grid-column: 2; grid-row: 1; }
     &__shots--interior &__shot--b { grid-column: 1 / -1; grid-row: 2; }
     &__shots--interior &__shot--b img { aspect-ratio: 3 / 2; }
+    // 外構の仕上げ(3枚): 正面の外観を上段の全幅(縦長のまま)に、残り2枚を下段に
+    &__shots--finish &__shot--a { grid-column: 1 / -1; }
+    &__shots--finish &__shot--a img { aspect-ratio: 1 / 1; object-position: 50% 45%; }  // 全幅の縦長だと長すぎるので正方形に(屋根から石畳まで入る位置)
   }
   @include mq(768) { &__shots { gap: 8px; } }
 }
